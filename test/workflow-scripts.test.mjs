@@ -55,6 +55,12 @@ test('migrations: passes the first push, which has no base', (t) => {
   assert.equal(check(ALL, '0'.repeat(40)).status, 0);
 });
 
+test('migrations: passes a scheduled run, which has no base commit', (t) => {
+  const { root, check } = service(t);
+  execFileSync('git', ['update-ref', 'refs/remotes/origin/main', 'main'], { cwd: root });
+  assert.deepEqual(check(ALL, ''), { status: 0, output: 'Migrations OK\n' });
+});
+
 const badMigrations = [
   ['an edited migration', ({ write }) => write('db/oracle/V001__a.sql', 'select 9;'), /DB-01[^]*oracle\/V001/],
   ['a deleted migration', ({ root }) => { for (const e of ALL.split(' ')) rmSync(join(root, `db/${e}/V001__a.sql`)); }, /DB-01/],

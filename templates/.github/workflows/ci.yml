@@ -6,6 +6,10 @@ on:
   merge_group:
   push:
     branches: [main]
+  # Newer CodeQL versions find problems in code that has not changed. This belongs here and not in a
+  # file of its own, so that GitHub can compare the results with those of pull requests.
+  schedule:
+    - cron: '23 4 * * 1'
 
 permissions:
   contents: read
@@ -16,26 +20,26 @@ concurrency:
 
 jobs:
   standards:
-    uses: brkozhikode/engineering-standards/.github/workflows/standards.yml@v0.1.0
+    uses: brkozhikode/engineering-standards/.github/workflows/standards.yml@v0.1.1
     permissions:
       contents: read
   backend:
-    uses: brkozhikode/engineering-standards/.github/workflows/backend.yml@v0.1.0
+    uses: brkozhikode/engineering-standards/.github/workflows/backend.yml@v0.1.1
     permissions:
       contents: read
       packages: read
   frontend:
-    uses: brkozhikode/engineering-standards/.github/workflows/frontend.yml@v0.1.0
+    uses: brkozhikode/engineering-standards/.github/workflows/frontend.yml@v0.1.1
     permissions:
       contents: read
       packages: read
   database:
-    uses: brkozhikode/engineering-standards/.github/workflows/database.yml@v0.1.0
+    uses: brkozhikode/engineering-standards/.github/workflows/database.yml@v0.1.1
     permissions:
       contents: read
       packages: read
   security:
-    uses: brkozhikode/engineering-standards/.github/workflows/security.yml@v0.1.0
+    uses: brkozhikode/engineering-standards/.github/workflows/security.yml@v0.1.1
     permissions:
       contents: read
       security-events: write

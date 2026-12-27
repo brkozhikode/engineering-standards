@@ -7,6 +7,18 @@ workflows and the shared files.
 - **Minor:** a new or stricter rule. Code that passed before can fail.
 - **Patch:** fixes and wording. Nothing that passed before should fail.
 
+## 0.1.1
+
+- Fixed: services lost the weekly CodeQL scan when they moved to the shared workflows. The `ci.yml`
+  template now also runs every Monday. The sync does not change your `ci.yml`, so add this under `on:`
+
+  ```yaml
+  schedule:
+    - cron: '23 4 * * 1'
+  ```
+
+- The onboarding guide says to enable the dependency graph.
+
 ## 0.1.0
 
 First release, a proof of concept. Compared with `agentic-sdlc-starter`:
