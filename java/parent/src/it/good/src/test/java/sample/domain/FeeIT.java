@@ -1,0 +1,12 @@
+package sample.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+
+class FeeIT {
+  @Test
+  void check() {
+    assertThat(Fee.of(1000)).isEqualTo(11);
+  }
+}

@@ -8,6 +8,7 @@ every team.
 | `shared/` | Copied into team repositories. Paths match the team repository |
 | `shared/AGENTS.section.md` | The marked section of each team's `AGENTS.md` |
 | `templates/` | Copied once. Teams own them afterwards |
+| `java/` | The Maven parent and the architecture rules |
 | `docs/adr/` | Why the standards are the way they are |
 | `config.json` | Owner and package names. Every link must match it |
 
@@ -15,10 +16,11 @@ every team.
 
 - `npm run check` checks the content: rule IDs, links, skills and reviewer agents.
 - `npm test` proves that those checks pass good content and block bad content.
+- `mvn install` in `java/` builds the Java part and its good and bad samples.
 
 ## Rules
 
-1. Run both commands before saying the work is done.
+1. Run the commands for the parts you changed before saying the work is done.
 2. A rule keeps its ID for life. Never reuse a retired ID.
 3. A new or changed rule needs an ADR and a human decision. Propose it and stop.
 4. Every automated check needs one test that passes good input and one that blocks bad input.
