@@ -1,0 +1,10 @@
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # Our own releases use tags. Everything else is pinned to a commit.
+        brkozhikode/engineering-standards/*: ref-pin
+        '*': hash-pin
+  self-repository:
+    # This repository calls its own workflow. "./" is the documented form.
+    ignore: [ci.yml]

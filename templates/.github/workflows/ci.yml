@@ -1,0 +1,49 @@
+# Make "ci-gate" the one required check. It fails if any job below fails or is skipped.
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    uses: brkozhikode/engineering-standards/.github/workflows/backend.yml@v0.1.0
+    permissions:
+      contents: read
+      packages: read
+  frontend:
+    uses: brkozhikode/engineering-standards/.github/workflows/frontend.yml@v0.1.0
+    permissions:
+      contents: read
+      packages: read
+  database:
+    uses: brkozhikode/engineering-standards/.github/workflows/database.yml@v0.1.0
+    permissions:
+      contents: read
+      packages: read
+  security:
+    uses: brkozhikode/engineering-standards/.github/workflows/security.yml@v0.1.0
+    permissions:
+      contents: read
+      security-events: write
+
+  ci-gate:
+    if: always()
+    needs: [backend, frontend, database, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "$RESULTS"
+          [[ "$(jq -r 'all(.[]; .result == "success")' <<< "$RESULTS")" == "true" ]]
+        env:
+          RESULTS: ${{ toJSON(needs) }}

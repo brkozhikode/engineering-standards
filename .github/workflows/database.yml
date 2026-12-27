@@ -1,0 +1,91 @@
+# Migration rules, and the repository tests on each engine. The backend checks cover Postgres.
+name: Database checks
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Folder of the backend
+        type: string
+        default: backend
+      migrations:
+        description: Folder with one subfolder of migrations for each engine
+        type: string
+        default: backend/src/main/resources/db/migration
+      engines:
+        description: Every engine that the service supports, as a JSON list
+        type: string
+        default: '["postgresql", "oracle", "sqlserver"]'
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  # Maven adds these to its command line, so a pom.xml or .mvn/maven.config cannot switch a check off.
+  MAVEN_ARGS: >-
+    -DskipTests=false -DskipITs=false -Dmaven.test.skip=false -Dmaven.test.failure.ignore=false
+    -Denforcer.skip=false -Dspotless.check.skip=false -Djacoco.skip=false
+
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The scripts of this workflow, at the version that the service called.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .standards
+          persist-credentials: false
+      - run: .standards/scripts/check-migrations.sh "$MIGRATIONS" "$(jq -r 'join(" ")' <<< "$ENGINES")" "$BASE"
+        env:
+          MIGRATIONS: ${{ inputs.migrations }}
+          ENGINES: ${{ inputs.engines }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+
+  engines:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ${{ fromJSON(inputs.engines) }}
+    name: engine (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The scripts of this workflow, at the version that the service called.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .standards
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          server-id: github
+      - name: Run the repository tests
+        if: matrix.engine != 'postgresql'
+        run: >-
+          mvn --batch-mode --no-transfer-progress
+          test-compile failsafe:integration-test failsafe:verify
+          -Dit.groups="$ENGINE" -Dit.excludedGroups=
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          ENGINE: ${{ matrix.engine }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Check that they ran
+        if: matrix.engine != 'postgresql'
+        run: .standards/scripts/require-tests.sh "$FOLDER" failsafe-reports 'TEST-*.xml'
+        env:
+          FOLDER: ${{ inputs.working-directory }}

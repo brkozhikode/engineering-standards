@@ -10,13 +10,16 @@ every team.
 | `templates/` | Copied once. Teams own them afterwards |
 | `java/` | The Maven parent and the architecture rules |
 | `eslint-config/` | The UI rules as an npm package |
+| `.github/workflows/` | Workflows that services call. `ci.yml` checks this repository |
 | `docs/adr/` | Why the standards are the way they are |
 | `config.json` | Owner and package names. Every link must match it |
 
 ## Commands
 
 - `npm run check` checks the content: rule IDs, links, skills and reviewer agents.
-- `npm test` proves that those checks pass good content and block bad content.
+- `npm test` proves that those checks, and the scripts that the workflows run, pass good input and
+  block bad input.
+- `actionlint` and `zizmor --config .github/zizmor.yml .github templates/.github` check workflows.
 - `mvn install` in `java/` builds the Java part and its good and bad samples.
 - `npm test` in `eslint-config/` lints a good project and one file for each mistake.
 

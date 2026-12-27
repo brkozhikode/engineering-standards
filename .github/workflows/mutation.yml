@@ -1,0 +1,72 @@
+# TEST-02. Too slow for every pull request: call it from a weekly schedule.
+name: Mutation tests
+
+on:
+  workflow_call:
+    inputs:
+      backend:
+        description: Folder of the backend. Empty if there is none
+        type: string
+        default: backend
+      frontend:
+        description: Folder of the frontend. Empty if there is none
+        type: string
+        default: frontend
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  backend:
+    if: inputs.backend != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          server-id: github
+      - run: >-
+          mvn --batch-mode --no-transfer-progress -DskipPitest=false
+          test-compile org.pitest:pitest-maven:mutationCoverage
+        working-directory: ${{ inputs.backend }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pit-report
+          path: ${{ inputs.backend }}/**/target/pit-reports
+
+  frontend:
+    if: inputs.frontend != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ inputs.frontend }}/package-lock.json
+          registry-url: https://npm.pkg.github.com
+          scope: '@brkozhikode'
+      - run: npm ci
+        working-directory: ${{ inputs.frontend }}
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+      - run: npx --no-install stryker run
+        working-directory: ${{ inputs.frontend }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: stryker-report
+          path: ${{ inputs.frontend }}/reports

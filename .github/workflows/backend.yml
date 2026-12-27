@@ -1,0 +1,62 @@
+# Format, compile, unit tests, architecture rules, Postgres integration tests and coverage.
+name: Backend checks
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Folder of the backend
+        type: string
+        default: backend
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  # Maven adds these to its command line, so a pom.xml or .mvn/maven.config cannot switch a check off.
+  MAVEN_ARGS: >-
+    -DskipTests=false -DskipITs=false -Dmaven.test.skip=false -Dmaven.test.failure.ignore=false
+    -Denforcer.skip=false -Dspotless.check.skip=false -Djacoco.skip=false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The scripts of this workflow, at the version that the service called.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .standards
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          server-id: github
+      - run: mvn --batch-mode --no-transfer-progress verify
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Check that the tests and the architecture rules ran and passed
+        run: |
+          .standards/scripts/require-tests.sh "$FOLDER" surefire-reports 'TEST-*.xml'
+          .standards/scripts/require-tests.sh "$FOLDER" surefire-reports \
+            TEST-io.github.brkozhikode.standards.StandardsArchitectureTest.xml
+        env:
+          FOLDER: ${{ inputs.working-directory }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: backend-reports
+          path: |
+            ${{ inputs.working-directory }}/**/target/surefire-reports
+            ${{ inputs.working-directory }}/**/target/failsafe-reports
+            ${{ inputs.working-directory }}/**/target/site/jacoco
+          if-no-files-found: ignore
