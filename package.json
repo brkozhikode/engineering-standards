@@ -1,0 +1,10 @@
+{
+  "name": "engineering-standards-tools",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "check": "node scripts/check-content.mjs",
+    "test": "node --test"
+  }
+}

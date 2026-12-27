@@ -1,0 +1,26 @@
+# Agent instructions
+
+This repository holds the engineering standards that other repositories use. A mistake here reaches
+every team.
+
+| Path | What it is |
+|---|---|
+| `shared/` | Copied into team repositories. Paths match the team repository |
+| `shared/AGENTS.section.md` | The marked section of each team's `AGENTS.md` |
+| `templates/` | Copied once. Teams own them afterwards |
+| `docs/adr/` | Why the standards are the way they are |
+| `config.json` | Owner and package names. Every link must match it |
+
+## Commands
+
+- `npm run check` checks the content: rule IDs, links, skills and reviewer agents.
+- `npm test` proves that those checks pass good content and block bad content.
+
+## Rules
+
+1. Run both commands before saying the work is done.
+2. A rule keeps its ID for life. Never reuse a retired ID.
+3. A new or changed rule needs an ADR and a human decision. Propose it and stop.
+4. Every automated check needs one test that passes good input and one that blocks bad input.
+5. Never weaken a check to make a build pass.
+6. Write for every team: no service names, client data or secrets.
