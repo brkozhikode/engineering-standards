@@ -22,12 +22,12 @@ Claude Code and Devin. This is a proof of concept.
 
 | Part | State |
 |---|---|
-| Standards, ADRs, agent files | Done. Not yet run in the three tools |
-| Maven parent and ArchUnit rules | Done. Not published |
-| ESLint config | Done. Not published |
-| Reusable workflows | Done. Not yet run on GitHub |
-| Sync and drift check | Done. Not yet run on GitHub |
-| Releases and onboarding guide | Done. Nothing is published yet |
+| Standards, ADRs, agent files | Released. Not yet run in the three tools |
+| Maven parent and ArchUnit rules | Released |
+| ESLint config | Released |
+| Reusable workflows | Released. Not yet called by a service |
+| Sync and drift check | Released. The sync has not run yet |
+| Releases and onboarding guide | Done |
 
 Until every part exists, the "Enforced by" column in the standards describes the target. The missing
 checks are in `agentic-sdlc-starter`.
