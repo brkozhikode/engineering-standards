@@ -124,9 +124,10 @@ Run `npm run verify`.
 
 ## 5. Open the pull request and protect the branch
 
-1. Open the pull request and wait for `ci-gate` to pass.
-2. Merge it. Then import `.github/rulesets/main.json` under Settings > Rules > Rulesets.
-3. Turn on secret scanning and push protection.
+1. Under Settings > Advanced Security, enable **Dependency graph**. Without it, `security /
+   dependencies` fails with "Forbidden". Turn on secret scanning and push protection there too.
+2. Open the pull request and wait for `ci-gate` to pass.
+3. Merge it. Then import `.github/rulesets/main.json` under Settings > Rules > Rulesets.
 4. Ask for your repository to be added to `teams.json`, so that you get updates.
 
 **On a personal account** nobody else can approve, so you could not merge. After the import, set the
