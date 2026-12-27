@@ -15,6 +15,9 @@ Claude Code and Devin. This is a proof of concept.
 | [.github/workflows](.github/workflows) | The checks that every service calls |
 | [templates](templates) | Starting points that teams own after the first copy |
 
+**Start here:** [move a service onto the standards](docs/onboarding.md), or
+[release a version](docs/releasing.md).
+
 ## Status
 
 | Part | State |
@@ -24,7 +27,7 @@ Claude Code and Devin. This is a proof of concept.
 | ESLint config | Done. Not published |
 | Reusable workflows | Done. Not yet run on GitHub |
 | Sync and drift check | Done. Not yet run on GitHub |
-| Releases and onboarding guide | Not started |
+| Releases and onboarding guide | Done. Nothing is published yet |
 
 Until every part exists, the "Enforced by" column in the standards describes the target. The missing
 checks are in `agentic-sdlc-starter`.

@@ -17,7 +17,7 @@ Then remove the ESLint plugins that this package brings: `@eslint/js`, `typescri
 `globals`, `eslint-import-resolver-typescript`, and the `boundaries`, `jsx-a11y` and `react-hooks`
 plugins. Run ESLint from the folder that holds `eslint.config.js`, with `--max-warnings 0`.
 
-The package is not published yet. Until then, run `npm pack` here and install the file.
+[The onboarding guide](../docs/onboarding.md) has every step.
 
 ## Change it
 

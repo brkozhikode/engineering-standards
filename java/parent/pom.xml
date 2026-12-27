@@ -13,14 +13,14 @@
 
   <groupId>io.github.brkozhikode</groupId>
   <artifactId>standards-parent</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <packaging>pom</packaging>
   <description>The parent POM of every Spring Boot service</description>
 
   <properties>
     <java.version>25</java.version>
     <!-- Must equal the version above. In a service, project.version is the version of the service. -->
-    <standards.version>0.1.0-SNAPSHOT</standards.version>
+    <standards.version>0.1.0</standards.version>
     <!-- Services set this to the simple name of the class with main(), to leave it out of coverage. -->
     <standards.application-class>not-set</standards.application-class>
     <spotless.version>3.12.0</spotless.version>

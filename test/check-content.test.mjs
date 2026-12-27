@@ -5,9 +5,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { checkContent } from '../scripts/check-content.mjs';
+import { notes, setVersion, versionErrors } from '../scripts/versions.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
-const PARTS = ['shared', 'templates', 'docs', 'config.json', 'README.md', 'AGENTS.md', 'CLAUDE.md'];
+const PARTS = ['shared', 'templates', 'docs', 'config.json', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'CHANGELOG.md', 'java', 'eslint-config'];
 
 const STANDARDS = 'shared/docs/standards.md';
 const SECTION = 'shared/AGENTS.section.md';
@@ -36,13 +37,17 @@ const mistakes = [
   ['reviewers that differ', COPILOT, (t) => `${t}\nBe kind.`, /versions for each tool differ/],
   ['a missing end marker', SECTION, (t) => t.replace(/<!-- END.*\n/, ''), /BEGIN and END markers/],
   ['a stale template', 'templates/AGENTS.md', (t) => t.replace('Never a float', 'Maybe a float'), /out of date/],
+  ['a parent POM with another version', 'java/parent/pom.xml', (t) => t.replace('<standards.version>0', '<standards.version>9'), /parent\/pom\.xml: has version 9/],
+  ['a template that calls another version', 'templates/.github/workflows/ci.yml', (t) => t.replace('backend.yml@v', 'backend.yml@v9'), /ci\.yml: has version 9/],
+  ['a file that lost its version', 'docs/onboarding.md', (t) => t.replace(/<version>.*<\/version>/, ''), /onboarding\.md: no version found/],
+  ['a version without a changelog entry', 'CHANGELOG.md', (t) => t.replace(/^## /gm, '## x'), /no entry for/],
 ];
 
 for (const [name, path, change, expected] of mistakes) {
   test(`blocks ${name}`, (t) => {
     const root = mkdtempSync(join(tmpdir(), 'standards-'));
     t.after(() => rmSync(root, { recursive: true }));
-    for (const part of PARTS) cpSync(join(ROOT, part), join(root, part), { recursive: true });
+    for (const part of PARTS) cpSync(join(ROOT, part), join(root, part), { recursive: true, filter: (path) => !/\/(node_modules|target)$/.test(path) });
     const before = readFileSync(join(root, path), 'utf8');
     const after = change(before);
     assert.notEqual(after, before, 'the test did not change the file');
@@ -50,3 +55,13 @@ for (const [name, path, change, expected] of mistakes) {
     assert.match(checkContent(root).join('\n'), expected);
   });
 }
+
+test('set-version changes every place, and only the changelog is left to write', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'standards-'));
+  t.after(() => rmSync(root, { recursive: true }));
+  for (const part of PARTS) cpSync(join(ROOT, part), join(root, part), { recursive: true, filter: (path) => !/\/(node_modules|target)$/.test(path) });
+  assert.match(notes(root), /\w/);
+  setVersion(root, '7.8.9');
+  assert.deepEqual(versionErrors(root), ['CHANGELOG.md: no entry for 7.8.9']);
+  assert.match(readFileSync(join(root, 'java/parent/pom.xml'), 'utf8'), /<artifactId>spring-boot-starter-parent<\/artifactId>\s*<version>4\.2\.1</, 'must not touch other versions');
+});

@@ -11,7 +11,7 @@
 <parent>
   <groupId>io.github.brkozhikode</groupId>
   <artifactId>standards-parent</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <relativePath/>
 </parent>
 
@@ -22,8 +22,8 @@
 ```
 
 Then delete your own `ArchitectureTest.java` and the plugins that the parent already configures. Keep
-`spring-boot-maven-plugin` in a service that you run. Nothing is published yet: run `mvn install` here
-first.
+`spring-boot-maven-plugin` in a service that you run. [The onboarding guide](../docs/onboarding.md)
+has every step.
 
 ## Build it
 

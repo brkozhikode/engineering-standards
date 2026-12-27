@@ -5,6 +5,7 @@
   "engines": { "node": ">=22.12" },
   "scripts": {
     "check": "node scripts/check-content.mjs",
+    "set-version": "node scripts/versions.mjs set",
     "test": "node --test \"test/*.test.mjs\""
   }
 }

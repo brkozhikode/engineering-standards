@@ -8,3 +8,6 @@ rules:
   self-repository:
     # This repository calls its own workflow. "./" is the documented form.
     ignore: [ci.yml]
+  use-trusted-publishing:
+    # Trusted publishing is for npmjs.com. GitHub Packages uses the token of the run.
+    ignore: [release.yml]

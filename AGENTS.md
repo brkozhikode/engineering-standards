@@ -13,10 +13,11 @@ every team.
 | `eslint-config/` | The UI rules as an npm package |
 | `.github/workflows/` | Workflows that services call. `ci.yml` checks this repository |
 | `docs/adr/` | Why the standards are the way they are |
-| `config.json` | Owner and package names. Every link must match it |
+| `config.json` | Owner, package names and the version. Every file must match it |
 
 ## Commands
 
+- `npm run set-version -- 1.2.3` changes the version everywhere. See `docs/releasing.md`.
 - `npm run check` checks the content: rule IDs, links, skills and reviewer agents.
 - `npm test` proves that those checks, and the scripts that the workflows run, pass good input and
   block bad input.

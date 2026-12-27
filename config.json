@@ -1,6 +1,7 @@
 {
   "owner": "brkozhikode",
   "repository": "engineering-standards",
+  "version": "0.1.0",
   "mavenGroupId": "io.github.brkozhikode",
   "npmScope": "@brkozhikode",
   "retired": []

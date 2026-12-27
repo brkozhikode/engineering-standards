@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { versionErrors } from './versions.mjs';
 
 const RULE_ID = /\b(?:ARCH|JAVA|API|DB|UI|TEST|SEC|GOV)-\d{2}\b/g;
 const BEGIN = '<!-- BEGIN engineering-standards';
@@ -90,6 +91,7 @@ export function checkContent(root) {
   if (!read('templates/AGENTS.md').includes(section)) {
     errors.push('templates/AGENTS.md: the shared section is out of date');
   }
+  errors.push(...versionErrors(root));
   return errors;
 
   function walk(dir) {

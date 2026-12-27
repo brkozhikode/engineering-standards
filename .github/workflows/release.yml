@@ -1,0 +1,66 @@
+# Publishes everything when a tag such as v1.2.3 is pushed. See docs/releasing.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@brkozhikode'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          server-id: github
+
+      # Everything that can fail comes before the first publish, because a version cannot be replaced.
+      - name: Check the tag
+        run: |
+          git merge-base --is-ancestor HEAD origin/main || { echo "The tag is not on main"; exit 1; }
+          node scripts/versions.mjs check "$GITHUB_REF_NAME"
+      - run: npm run check
+      - run: npm test
+      - run: npm ci
+        working-directory: eslint-config
+      - run: npm test
+        working-directory: eslint-config
+
+      - name: Test and publish the Maven artifacts
+        run: >-
+          mvn --batch-mode --no-transfer-progress deploy -DdeployAtEnd=true
+          -DaltDeploymentRepository="github::https://maven.pkg.github.com/$GITHUB_REPOSITORY"
+        working-directory: java
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Publish the npm package
+        run: npm publish
+        working-directory: eslint-config
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+      - name: Create the GitHub release
+        run: node scripts/versions.mjs notes | gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file -
+        env:
+          GH_TOKEN: ${{ github.token }}
