@@ -43,12 +43,14 @@ CI needs no setup: the shared workflows use the token of the run.
 - `security.yml`, `reusable-backend.yml` and `reusable-frontend.yml` from the starter. The shared
   workflows replace them.
 
-Add your extra jobs back to `ci.yml` afterwards, and add them to `needs` in `ci-gate`. From your
-service, with this repository cloned next to it:
+Add your extra jobs back to `ci.yml` afterwards, and add them to `needs` in `ci-gate`. Keep its weekly
+schedule: it runs CodeQL on code that has not changed.
+
+From your service, with this repository cloned next to it:
 
 ```
 git -C ../engineering-standards switch --detach v0.1.0
-node ../engineering-standards/scripts/sync.mjs init . v0.1.0
+node ../engineering-standards/scripts/sync.mjs init . v0.1.1
 git diff
 ```
 
@@ -72,7 +74,7 @@ In `pom.xml`, replace the parent and add the repository:
 <parent>
   <groupId>io.github.brkozhikode</groupId>
   <artifactId>standards-parent</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <relativePath/>
 </parent>
 
@@ -109,7 +111,7 @@ Swap the plugins for the package:
 
 ```
 npm uninstall @eslint/js eslint-import-resolver-typescript eslint-plugin-boundaries eslint-plugin-jsx-a11y eslint-plugin-react-hooks globals typescript-eslint
-npm install --save-dev --save-exact @brkozhikode/eslint-config@0.1.0
+npm install --save-dev --save-exact @brkozhikode/eslint-config@0.1.1
 ```
 
 Replace `eslint.config.js`:

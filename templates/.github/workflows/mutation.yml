@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   mutation:
-    uses: brkozhikode/engineering-standards/.github/workflows/mutation.yml@v0.1.0
+    uses: brkozhikode/engineering-standards/.github/workflows/mutation.yml@v0.1.1
     permissions:
       contents: read
       packages: read

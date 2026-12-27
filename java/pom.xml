@@ -7,7 +7,7 @@
   <!-- Builds everything here. Teams never use this POM: they inherit from standards-parent. -->
   <groupId>io.github.brkozhikode</groupId>
   <artifactId>standards-build</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <packaging>pom</packaging>
 
   <modules>

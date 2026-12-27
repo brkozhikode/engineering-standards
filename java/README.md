@@ -11,7 +11,7 @@
 <parent>
   <groupId>io.github.brkozhikode</groupId>
   <artifactId>standards-parent</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <relativePath/>
 </parent>
 
