@@ -1,0 +1,20 @@
+# BEGIN engineering-standards: maintained centrally, do not edit. It must stay last: the last match wins.
+/.claude/                    @brkozhikode
+/.devin/                     @brkozhikode
+/.github/                    @brkozhikode
+/.review/                    @brkozhikode
+/AGENTS.md                   @brkozhikode
+/CLAUDE.md                   @brkozhikode
+/docs/adr/                   @brkozhikode
+/docs/standards.md           @brkozhikode
+.mvn/                        @brkozhikode
+pom.xml                      @brkozhikode
+archunit.properties          @brkozhikode
+archunit_ignore_patterns.txt @brkozhikode
+eslint.config.*              @brkozhikode
+package.json                 @brkozhikode
+stryker.config.*             @brkozhikode
+tsconfig*.json               @brkozhikode
+vite.config.*                @brkozhikode
+vitest.config.*              @brkozhikode
+# END engineering-standards

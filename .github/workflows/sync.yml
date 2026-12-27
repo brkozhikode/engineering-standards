@@ -1,0 +1,79 @@
+# Opens a pull request in every repository in teams.json. It needs a GitHub App that is installed on
+# those repositories, with write access to contents, pull requests and workflows.
+name: Sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release to sync, such as v1.2.3
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync
+
+jobs:
+  teams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      teams: ${{ steps.read.outputs.teams }}
+    steps:
+      # The list comes from main, and the files come from the release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        run: echo "teams=$(jq --compact-output . teams.json)" >> "$GITHUB_OUTPUT"
+
+  sync:
+    needs: teams
+    if: needs.teams.outputs.teams != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        team: ${{ fromJSON(needs.teams.outputs.teams) }}
+    name: sync (${{ matrix.team }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: sync
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.version }}
+          path: standards
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      # The token can reach this one repository only.
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ matrix.team }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/${{ matrix.team }}
+          token: ${{ steps.app.outputs.token }}
+          path: service
+          persist-credentials: false
+      - run: node standards/scripts/sync.mjs apply service "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+      - run: |
+          gh auth setup-git
+          standards/scripts/open-sync-pr.sh service "$REPOSITORY" "$VERSION"
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPOSITORY: ${{ github.repository_owner }}/${{ matrix.team }}
+          VERSION: ${{ inputs.version }}

@@ -1,5 +1,5 @@
 // Checks the files that every team receives. Usage: node scripts/check-content.mjs [root]
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -115,7 +115,8 @@ function frontmatter(text) {
   return { fields, body: match[2] };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// The real path, because a check that is started through a link must not silently do nothing.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const errors = checkContent(resolve(process.argv[2] ?? '.'));
   for (const error of errors) console.error(error);
   console.log(errors.length === 0 ? 'Content OK' : `${errors.length} problem(s)`);

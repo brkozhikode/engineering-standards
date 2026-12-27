@@ -23,7 +23,7 @@ Claude Code and Devin. This is a proof of concept.
 | Maven parent and ArchUnit rules | Done. Not published |
 | ESLint config | Done. Not published |
 | Reusable workflows | Done. Not yet run on GitHub |
-| Sync and drift check | Not started |
+| Sync and drift check | Done. Not yet run on GitHub |
 | Releases and onboarding guide | Not started |
 
 Until every part exists, the "Enforced by" column in the standards describes the target. The missing
@@ -31,6 +31,23 @@ checks are in `agentic-sdlc-starter`.
 
 **Not enforced in this proof of concept:** GOV-01. A personal GitHub account has no teams, and
 authors cannot approve their own pull requests.
+
+## Sync the shared files
+
+Setup, once:
+
+1. Create a GitHub App with write access to contents, pull requests and workflows. Turn its webhook
+   off, and install it only on the repositories of the teams.
+2. In this repository, create an environment called `sync` with yourself as a required reviewer. Add
+   the variable `SYNC_APP_CLIENT_ID` and the secret `SYNC_APP_PRIVATE_KEY` to it.
+3. List the repositories in `teams.json` by name, without the owner: `["payments", "orders"]`.
+
+Then run the **Sync** workflow with a release such as `v0.1.0`. To see what it would change, run it on
+a local copy of a service:
+
+```
+node scripts/sync.mjs apply ../payments v0.1.0
+```
 
 ## Check it
 
