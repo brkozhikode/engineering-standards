@@ -11,6 +11,7 @@ Claude Code and Devin. This is a proof of concept.
 | [docs/adr](docs/adr) | The decisions behind the rules |
 | [shared](shared) | Files that are copied into every team repository |
 | [java](java) | The Maven parent and the architecture rules |
+| [eslint-config](eslint-config) | The UI rules as an npm package |
 | [templates](templates) | Starting points that teams own after the first copy |
 
 ## Status
@@ -19,7 +20,7 @@ Claude Code and Devin. This is a proof of concept.
 |---|---|
 | Standards, ADRs, agent files | Done. Not yet run in the three tools |
 | Maven parent and ArchUnit rules | Done. Not published |
-| ESLint config | Not started |
+| ESLint config | Done. Not published |
 | Reusable workflows | Not started |
 | Sync and drift check | Not started |
 | Releases and onboarding guide | Not started |
@@ -39,4 +40,5 @@ npm run check
 npm test
 ```
 
-For the Java part, see [java/README.md](java/README.md).
+For the other parts, see [java/README.md](java/README.md) and
+[eslint-config/README.md](eslint-config/README.md).

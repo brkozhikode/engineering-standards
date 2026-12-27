@@ -9,6 +9,7 @@ every team.
 | `shared/AGENTS.section.md` | The marked section of each team's `AGENTS.md` |
 | `templates/` | Copied once. Teams own them afterwards |
 | `java/` | The Maven parent and the architecture rules |
+| `eslint-config/` | The UI rules as an npm package |
 | `docs/adr/` | Why the standards are the way they are |
 | `config.json` | Owner and package names. Every link must match it |
 
@@ -17,6 +18,7 @@ every team.
 - `npm run check` checks the content: rule IDs, links, skills and reviewer agents.
 - `npm test` proves that those checks pass good content and block bad content.
 - `mvn install` in `java/` builds the Java part and its good and bad samples.
+- `npm test` in `eslint-config/` lints a good project and one file for each mistake.
 
 ## Rules
 
