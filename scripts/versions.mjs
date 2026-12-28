@@ -20,7 +20,7 @@ const PLACES = {
   'eslint-config/package-lock.json': [String.raw`"name": "@[\w-]+/eslint-config",\s*"version": "(${V})"`],
   'templates/.github/workflows/ci.yml': [calls],
   'templates/.github/workflows/mutation.yml': [calls],
-  'docs/onboarding.md': [maven('standards-parent'), String.raw`eslint-config@(${V})`, String.raw`sync\.mjs init \S+ v(${V})`],
+  'docs/onboarding.md': [maven('standards-parent'), String.raw`eslint-config@(${V})`, String.raw`sync\.mjs init \S+ v(${V})`, String.raw`switch --detach v(${V})`],
 };
 
 export function versionErrors(root) {

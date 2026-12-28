@@ -49,7 +49,7 @@ schedule: it runs CodeQL on code that has not changed.
 From your service, with this repository cloned next to it:
 
 ```
-git -C ../engineering-standards switch --detach v0.1.0
+git -C ../engineering-standards switch --detach v0.1.1
 node ../engineering-standards/scripts/sync.mjs init . v0.1.1
 git diff
 ```
