@@ -25,7 +25,7 @@ Claude Code and Devin. This is a proof of concept.
 | Standards, ADRs, agent files | Released. Not yet run in the three tools |
 | Maven parent and ArchUnit rules | Released |
 | ESLint config | Released |
-| Reusable workflows | Released. In use by `agentic-sdlc-starter`. The mutation workflow has not run on GitHub yet |
+| Reusable workflows | Released. In use by `agentic-sdlc-starter`. |
 | Sync and drift check | Released. The first sync moved `agentic-sdlc-starter` to v0.1.1 |
 | Releases and onboarding guide | Done |
 
