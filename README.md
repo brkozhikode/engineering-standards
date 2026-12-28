@@ -29,9 +29,6 @@ Claude Code and Devin. This is a proof of concept.
 | Sync and drift check | Released. The first sync moved `agentic-sdlc-starter` to v0.1.1 |
 | Releases and onboarding guide | Done |
 
-Until every part exists, the "Enforced by" column in the standards describes the target. The missing
-checks are in `agentic-sdlc-starter`.
-
 **Not enforced in this proof of concept:** GOV-01. A personal GitHub account has no teams, and
 authors cannot approve their own pull requests.
 
